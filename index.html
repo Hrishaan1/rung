@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rung — a daily word ladder</title>
+    <meta
+      name="description"
+      content="Rung is a free daily word ladder. Change one letter at a time to get from the start word to the target word."
+    />
+    <meta name="theme-color" content="#f1e6cf" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Rung" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="sheet">
+      <header class="masthead">
+        <div class="rule-line">
+          <span>Free · no account · offline</span>
+          <span id="issue-date">—</span>
+        </div>
+        <div class="masthead-main">
+          <h1 class="wordmark">Rung</h1>
+          <p class="deck">A word ladder,<br />one rung at a time</p>
+        </div>
+        <nav class="modes" aria-label="Game mode">
+          <button type="button" class="mode is-current" data-mode="daily" aria-pressed="true">Daily</button>
+          <button type="button" class="mode" data-mode="practice" aria-pressed="false">Practice</button>
+          <span class="issue-no">No. <b id="puzzle-no">001</b></span>
+        </nav>
+      </header>
+
+      <main class="board">
+        <aside class="margin-left" aria-label="Rules">
+          <section class="notes">
+            <h2>How to play</h2>
+            <ol id="rules">
+              <li><span class="n">1</span><span class="t">Tap a letter, then pick a new one.</span></li>
+              <li><span class="n">2</span><span class="t">Each rung changes exactly one letter.</span></li>
+              <li><span class="n">3</span><span class="t">Every rung must be a word in the dictionary.</span></li>
+              <li><span class="n">4</span><span class="t">Reach the target. Fewer steps than par is a good day.</span></li>
+            </ol>
+          </section>
+          <p class="colophon">
+            Set in Fraunces and IBM Plex Mono. Words come from a local dictionary of
+            common English words. The ladder plays with no account and no network.
+          </p>
+        </aside>
+
+        <section class="play" aria-label="Ladder">
+          <div class="target">
+            <span class="label">Target</span>
+            <span class="target-word" id="target-word">—</span>
+            <span class="par" id="par-note">par —</span>
+          </div>
+
+          <div class="ladder-scroll" id="ladder-scroll">
+            <ol class="ladder" id="ladder" aria-label="Your ladder"></ol>
+          </div>
+
+          <p class="status" id="status" aria-live="polite"></p>
+
+          <div class="controls">
+            <button type="button" class="act" id="undo">Undo</button>
+            <button type="button" class="act" id="hint">Hint</button>
+            <button type="button" class="act" id="share">Share</button>
+            <button type="button" class="act" id="again" hidden>New pair</button>
+            <button type="button" class="act only-mobile" id="open-board">Board</button>
+            <button type="button" class="act only-mobile" id="open-player">You</button>
+          </div>
+
+          <div class="result" id="result" hidden>
+            <p class="label">Finished</p>
+            <p class="verdict" id="verdict"></p>
+            <p class="compare" id="compare"></p>
+            <button type="button" class="act" id="share-again">Copy result</button>
+          </div>
+
+          <section class="dock" id="dock" aria-label="Letter input">
+            <div class="dock-head">
+              <span class="label">Letters</span>
+              <span class="label" id="slot-note">Position 1 of 5</span>
+            </div>
+            <div class="keys" id="keys"></div>
+          </section>
+
+          <div class="ad" id="ad-slot" hidden>
+            <div class="ad-label">advertisement</div>
+            <div class="ad-box" id="ad-box"></div>
+          </div>
+        </section>
+
+        <aside class="margin" aria-label="Board and record">
+          <div class="panels" id="panels">
+            <div class="scrim" id="scrim" hidden></div>
+
+            <section class="panel" id="board-panel" aria-labelledby="board-title">
+              <div class="panel-head">
+                <h2 id="board-title">Today's ladder</h2>
+                <button type="button" class="act act-small panel-close" aria-label="Close the board">
+                  Close
+                </button>
+              </div>
+              <ol class="board-list" id="board-list"></ol>
+              <p class="board-empty" id="board-empty" hidden>
+                No one has finished today's ladder yet.
+              </p>
+              <p class="board-rank" id="board-rank" hidden></p>
+              <p class="board-note" id="board-note"></p>
+            </section>
+
+            <section class="panel" id="player-panel" aria-labelledby="player-title">
+              <div class="panel-head">
+                <h2 id="player-title">Player</h2>
+                <button type="button" class="act act-small panel-close" aria-label="Close the player panel">
+                  Close
+                </button>
+              </div>
+              <p class="player-name" id="player-name">Guest</p>
+              <p class="player-note" id="player-note"></p>
+              <div class="player-actions" id="player-actions"></div>
+
+              <form class="field" id="name-form" hidden>
+                <label class="label" for="name-input">Display name</label>
+                <input
+                  id="name-input"
+                  name="name"
+                  type="text"
+                  maxlength="20"
+                  autocomplete="nickname"
+                  spellcheck="false"
+                />
+                <button type="submit" class="act">Save name</button>
+                <p class="field-error" id="name-error" role="alert"></p>
+              </form>
+
+              <form class="field" id="email-form" hidden>
+                <label class="label" for="email-input">Email for a sign-in link</label>
+                <input
+                  id="email-input"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  inputmode="email"
+                  spellcheck="false"
+                />
+                <button type="submit" class="act">Send link</button>
+                <p class="field-error" id="email-error" role="alert"></p>
+              </form>
+            </section>
+          </div>
+
+          <section class="record">
+            <h2>Record</h2>
+            <dl class="stats">
+              <div><dt>Day streak</dt><dd id="stat-streak">0</dd></div>
+              <div><dt>Best steps</dt><dd id="stat-best">—</dd></div>
+              <div><dt>Games played</dt><dd id="stat-played">0</dd></div>
+              <div><dt>Hints used</dt><dd id="stat-hints">0</dd></div>
+              <div><dt>Practice pairs</dt><dd id="stat-practice">0</dd></div>
+            </dl>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
